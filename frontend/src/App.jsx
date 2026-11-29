@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Compass,
   Crosshair,
@@ -90,6 +90,7 @@ export default function App() {
   const [tool, setTool] = useState(null);
   const [queryLayer, setQueryLayer] = useState('red_vial');
   const [results, setResults] = useState(null);
+  const queryRequest = useRef(null);
   const [measurements, setMeasurements] = useState([]);
   const [scale, setScale] = useState(null);
   const [pointer, setPointer] = useState(null);
@@ -160,8 +161,20 @@ export default function App() {
     });
   }, []);
 
+  useEffect(() => () => queryRequest.current?.abort(), []);
+
+  const clearResults = useCallback(() => {
+    queryRequest.current?.abort();
+    setResults(null);
+    setTool((current) => (current?.startsWith('query-') ? null : current));
+    mapApi?.clearQuery?.();
+  }, [mapApi]);
+
   const handleQuery = useCallback(
     async ({ mode, point4326, extent4326, toleranceDegrees }) => {
+      queryRequest.current?.abort();
+      const controller = new AbortController();
+      queryRequest.current = controller;
       setTool(null);
       setNotice(null);
       setResults({ layer: queryLayer, loading: true, geojson: null });
@@ -183,11 +196,13 @@ export default function App() {
           cqlFilter,
           maxFeatures: 200,
         });
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error(`WFS respondio HTTP ${response.status}`);
         const geojson = await response.json();
+        if (controller.signal.aborted) return;
         setResults({ layer: queryLayer, geojson, loading: false });
       } catch (error) {
+        if (controller.signal.aborted) return;
         setResults({
           layer: queryLayer,
           error: String(error?.message ?? error),
@@ -433,7 +448,7 @@ export default function App() {
                 Resultados
               </h3>
               {results && (
-                <button type="button" className="btn btn--sm btn--ghost" onClick={() => setResults(null)}>
+                <button type="button" className="btn btn--sm btn--ghost" onClick={clearResults}>
                   <Eraser size={13} aria-hidden="true" />
                   Limpiar
                 </button>
