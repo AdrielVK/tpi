@@ -9,6 +9,11 @@ curl -s -u "$AUTH" -XPOST -H "Content-type: text/xml" \
   -d "<workspace><name>sig</name></workspace>" \
   "$GS/workspaces" -o /dev/null -w "HTTP %{http_code}\n"
 
+echo "== Namespace URI (el frontend espera http://sig.local para el WFS-T)"
+curl -s -u "$AUTH" -XPUT -H "Content-type: text/xml" \
+  -d "<namespace><prefix>sig</prefix><uri>http://sig.local</uri></namespace>" \
+  "$GS/namespaces/sig" -o /dev/null -w "HTTP %{http_code}\n"
+
 echo "== Store PostGIS"
 curl -s -u "$AUTH" -XPOST -H "Content-type: text/xml" \
   -d "<dataStore>

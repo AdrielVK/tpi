@@ -90,6 +90,11 @@ curl -s -u "$AUTH" -X POST -H "Content-type: text/xml" \
   -d "<workspace><name>sig</name></workspace>" \
   "$GS/workspaces" -o /dev/null 2>&1 || true
 
+# Namespace URI que usa el frontend para el alta por WFS-T
+curl -s -u "$AUTH" -X PUT -H "Content-type: text/xml" \
+  -d "<namespace><prefix>sig</prefix><uri>http://sig.local</uri></namespace>" \
+  "$GS/namespaces/sig" -o /dev/null 2>&1 || true
+
 curl -s -u "$AUTH" -X POST -H "Content-type: text/xml" \
   -d "<dataStore>
         <name>ign250</name>

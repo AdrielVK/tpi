@@ -130,6 +130,9 @@ if ($wsCode -ne "200") {
     $null = curl.exe -m 3 -s -u $AUTH -X POST -H "Content-type: text/xml" -d "<workspace><name>sig</name></workspace>" "$GS/workspaces"
 }
 
+# Namespace URI que usa el frontend para el alta por WFS-T
+$null = curl.exe -m 3 -s -u $AUTH -X PUT -H "Content-type: text/xml" -d "<namespace><prefix>sig</prefix><uri>http://sig.local</uri></namespace>" "$GS/namespaces/sig"
+
 # Crear DataStore 'ign250' si no existe
 $dsCode = curl.exe -m 3 -s -o NUL -w "%{http_code}" -u $AUTH "$GS/workspaces/sig/datastores/ign250.json"
 if ($dsCode -ne "200") {
