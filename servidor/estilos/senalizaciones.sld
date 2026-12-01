@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Senalizaciones: rombo azul con borde blanco. -->
+<!-- Senalizaciones: símbolo circular. -->
 <StyledLayerDescriptor version="1.0.0"
   xmlns="http://www.opengis.net/sld"
   xmlns:ogc="http://www.opengis.net/ogc"
@@ -16,8 +16,8 @@
           <PointSymbolizer>
             <Graphic>
               <Mark>
-                <WellKnownName>diamond</WellKnownName>
-                <Fill><CssParameter name="fill">#1f4e79</CssParameter></Fill>
+                <WellKnownName>circle</WellKnownName>
+                <Fill><CssParameter name="fill"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#1f4e79</ogc:Literal></ogc:Function></CssParameter></Fill>
                 <Stroke>
                   <CssParameter name="stroke">#ffffff</CssParameter>
                   <CssParameter name="stroke-width">1.2</CssParameter>

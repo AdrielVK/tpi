@@ -16,7 +16,7 @@
           <Title>Ferrocarril</Title>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#3f3f3f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#3f3f3f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.8</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
             </Stroke>

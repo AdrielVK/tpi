@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
+  El visor puede sustituir el color con el parámetro WMS layerColor.
   Vias secundarias / senderos (SIG IGN 250).
   Misma logica de jerarquia (mas a menos importante, mas oscuro a mas claro)
   pero en otra familia de color: marron/ocre (convencion cartografica para
@@ -37,14 +38,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8a6a3a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8a6a3a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#d3a86a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#d3a86a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.2</CssParameter>
               <CssParameter name="stroke-dasharray">6 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -64,14 +65,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8a6a3a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8a6a3a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.6</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#d3a86a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#d3a86a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.1</CssParameter>
               <CssParameter name="stroke-dasharray">6 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -91,14 +92,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8a6a3a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8a6a3a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.5</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#d3a86a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#d3a86a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">0.9</CssParameter>
               <CssParameter name="stroke-dasharray">6 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -117,14 +118,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8a6a3a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8a6a3a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.2</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#d3a86a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#d3a86a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">0.7</CssParameter>
               <CssParameter name="stroke-dasharray">6 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -143,14 +144,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#6d4a1c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#6d4a1c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.3</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b07b33</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b07b33</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.6</CssParameter>
               <CssParameter name="stroke-dasharray">10 5</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -170,14 +171,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#6d4a1c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#6d4a1c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.1</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b07b33</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b07b33</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.4</CssParameter>
               <CssParameter name="stroke-dasharray">10 5</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -197,14 +198,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#6d4a1c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#6d4a1c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b07b33</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b07b33</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.2</CssParameter>
               <CssParameter name="stroke-dasharray">10 5</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -223,14 +224,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#6d4a1c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#6d4a1c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.4</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b07b33</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b07b33</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">0.9</CssParameter>
               <CssParameter name="stroke-dasharray">10 5</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -249,14 +250,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#4a2c0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#4a2c0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.8</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8d5a1e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#8d5a1e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.0</CssParameter>
               <CssParameter name="stroke-dasharray">12 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -276,14 +277,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#4a2c0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#4a2c0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.5</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8d5a1e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#8d5a1e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-dasharray">12 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -303,14 +304,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#4a2c0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#4a2c0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8d5a1e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#8d5a1e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.5</CssParameter>
               <CssParameter name="stroke-dasharray">12 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>
@@ -329,14 +330,14 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#4a2c0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#4a2c0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.7</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
             </Stroke>
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8d5a1e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#8d5a1e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.1</CssParameter>
               <CssParameter name="stroke-dasharray">12 4</CssParameter>
               <CssParameter name="stroke-linecap">butt</CssParameter>

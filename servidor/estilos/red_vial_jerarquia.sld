@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
+  El visor puede sustituir el color con el parámetro WMS layerColor.
   Red vial jerarquizada (SIG IGN 250) para GeoServer.
   Jerarquia por administra x tipo, 5 niveles de mas a menos importante:
     1. Ruta nacional / internacional .... 2.0x  (rojo profundo)
@@ -48,7 +49,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#9a9384</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#9a9384</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.4</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -56,7 +57,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#fbf2d8</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#fbf2d8</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -84,7 +85,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#9a9384</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#9a9384</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -92,7 +93,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#fbf2d8</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#fbf2d8</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.4</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -120,7 +121,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#9a9384</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#9a9384</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -128,7 +129,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#fbf2d8</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#fbf2d8</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -155,7 +156,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#9a9384</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#9a9384</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.3</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -163,7 +164,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#fbf2d8</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#fbf2d8</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">0.8</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -188,7 +189,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8f8260</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8f8260</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.9</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -196,7 +197,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f6dea6</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f6dea6</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -222,7 +223,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8f8260</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8f8260</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -230,7 +231,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f6dea6</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f6dea6</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -256,7 +257,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8f8260</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8f8260</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -264,7 +265,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f6dea6</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f6dea6</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.5</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -289,7 +290,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#8f8260</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#8f8260</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -297,7 +298,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f6dea6</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f6dea6</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -324,7 +325,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#92701f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#92701f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.9</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -332,7 +333,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f0b95f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f0b95f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -360,7 +361,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#92701f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#92701f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -368,7 +369,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f0b95f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f0b95f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.8</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -396,7 +397,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#92701f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#92701f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -404,7 +405,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f0b95f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f0b95f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.5</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -431,7 +432,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#92701f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#92701f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.7</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -439,7 +440,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#f0b95f</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#f0b95f</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -464,7 +465,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#7d420c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#7d420c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">4.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -472,7 +473,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#e07b27</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#e07b27</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -498,7 +499,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#7d420c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#7d420c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -506,7 +507,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#e07b27</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#e07b27</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -532,7 +533,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#7d420c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#7d420c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -540,7 +541,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#e07b27</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#e07b27</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -565,7 +566,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#7d420c</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#7d420c</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -573,7 +574,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#e07b27</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#e07b27</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">1.5</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -598,7 +599,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#5c0f0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#5c0f0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">5.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -606,7 +607,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b3261e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b3261e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">4.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -632,7 +633,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#5c0f0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#5c0f0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">4.7</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -640,7 +641,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b3261e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b3261e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.6</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -666,7 +667,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#5c0f0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#5c0f0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">4.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -674,7 +675,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b3261e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b3261e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.1</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -699,7 +700,7 @@
           </ogc:Filter>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#5c0f0a</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerOutline</ogc:Literal><ogc:Literal>#5c0f0a</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">3.0</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>
@@ -707,7 +708,7 @@
           </LineSymbolizer>
           <LineSymbolizer>
             <Stroke>
-              <CssParameter name="stroke">#b3261e</CssParameter>
+              <CssParameter name="stroke"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#b3261e</ogc:Literal></ogc:Function></CssParameter>
               <CssParameter name="stroke-width">2.2</CssParameter>
               <CssParameter name="stroke-linejoin">round</CssParameter>
               <CssParameter name="stroke-linecap">round</CssParameter>

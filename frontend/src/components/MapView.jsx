@@ -16,7 +16,7 @@ import Style from 'ol/style/Style';
 import Fill from 'ol/style/Fill';
 import Stroke from 'ol/style/Stroke';
 import CircleStyle from 'ol/style/Circle';
-import { CHACO_CENTER, CHACO_ZOOM, LAYERS, WMS_URL, WORKSPACE, queryLayerColor } from '../config.js';
+import { CHACO_CENTER, CHACO_ZOOM, LAYERS, WMS_URL, WORKSPACE, layerWmsStyle, queryLayerColor } from '../config.js';
 import { scaleDenominator } from '../lib/geo.js';
 import { removeDrawnFeatures } from '../lib/overlay.js';
 
@@ -96,7 +96,7 @@ export default function MapView({
           url: WMS_URL,
           params: {
             LAYERS: `${WORKSPACE}:${entry.id}`,
-            TILED: true,
+            ...layerWmsStyle(entry.id),
             FORMAT: 'image/png',
             TRANSPARENT: true,
           },

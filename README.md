@@ -126,6 +126,8 @@ chmod +x scripts/estilos.sh
 ./scripts/estilos.sh
 ```
 
+Si GeoServer escucha solo por IPv6 en Windows, ejecutá `GEOSERVER_URL='http://[::1]:8081' ./scripts/estilos.sh`.
+
 Debe devolver `HTTP 201` al crear cada estilo y `HTTP 200` al asignarlo. El script es idempotente (si el estilo ya existe, lo actualiza con `PUT`).
 
 Entrá a la interfaz:
@@ -288,7 +290,7 @@ npm test        # tests de los helpers (Vitest)
 npm run build   # build de producción en frontend/dist
 ```
 
-> La leyenda se genera con GetLegendGraphic: las capas de vías de comunicación y `localidades` tienen SLD propio, así que muestran su jerarquía real. El resto de las capas usa el estilo por defecto de GeoServer. La vista del mapa trabaja en EPSG:3857; los datos se consultan y escriben en EPSG:4326.
+> El mapa y las leyendas de GeoServer usan el color del selector de consultas. Las capas puntuales se dibujan con círculos. Los estilos de vías de comunicación y `localidades` conservan las reglas por categoría y escala. La vista del mapa trabaja en EPSG:3857 y los datos se consultan y escriben en EPSG:4326.
 
 > El subfiltro de componentes viaja como `CQL_FILTER` al WMS (render) y al WFS (consultas). En WFS 1.1.0 el área se expresa como `BBOX` dentro del mismo CQL (GeoServer no acepta `bbox` y `cql_filter` juntos) y, para EPSG:4326, usa orden de ejes **lat,lon**.
 
@@ -380,7 +382,7 @@ Estas credenciales son solo para el entorno local del TP. No usarlas en un entor
 
 ### Pendiente
 
-- [ ] Estilos SLD del resto de las capas (hidrografía, suelos, vegetación, etc.), hoy con el estilo por defecto de GeoServer
+- [ ] Estilos específicos para hidrografía, suelos y vegetación, que hoy usan la paleta general del visor
 - [ ] Análisis de la RN11 (longitud, buffers de 10 y 20 km, población, puentes) — consigna b
 - [ ] Informe de la consigna b
 - [ ] Mapa A4 en PDF (consigna c)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Salvado de obstaculo: triangulo marron oscuro con borde blanco. -->
+<!-- Salvado de obstaculo: símbolo circular. -->
 <StyledLayerDescriptor version="1.0.0"
   xmlns="http://www.opengis.net/sld"
   xmlns:ogc="http://www.opengis.net/ogc"
@@ -16,8 +16,8 @@
           <PointSymbolizer>
             <Graphic>
               <Mark>
-                <WellKnownName>triangle</WellKnownName>
-                <Fill><CssParameter name="fill">#5b3a1a</CssParameter></Fill>
+                <WellKnownName>circle</WellKnownName>
+                <Fill><CssParameter name="fill"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#5b3a1a</ogc:Literal></ogc:Function></CssParameter></Fill>
                 <Stroke>
                   <CssParameter name="stroke">#ffffff</CssParameter>
                   <CssParameter name="stroke-width">1.2</CssParameter>

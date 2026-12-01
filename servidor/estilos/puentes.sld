@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Puentes: simbolo puntual cuadrado blanco con borde oscuro. -->
+<!-- Puentes: símbolo circular. -->
 <StyledLayerDescriptor version="1.0.0"
   xmlns="http://www.opengis.net/sld"
   xmlns:ogc="http://www.opengis.net/ogc"
@@ -16,8 +16,8 @@
           <PointSymbolizer>
             <Graphic>
               <Mark>
-                <WellKnownName>square</WellKnownName>
-                <Fill><CssParameter name="fill">#ffffff</CssParameter></Fill>
+                <WellKnownName>circle</WellKnownName>
+                <Fill><CssParameter name="fill"><ogc:Function name="env"><ogc:Literal>layerColor</ogc:Literal><ogc:Literal>#ffffff</ogc:Literal></ogc:Function></CssParameter></Fill>
                 <Stroke>
                   <CssParameter name="stroke">#333333</CssParameter>
                   <CssParameter name="stroke-width">1.4</CssParameter>

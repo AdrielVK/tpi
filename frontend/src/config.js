@@ -44,7 +44,12 @@ export function geoserverAuthHeader() {
  * (red_vial, localidades) evita que se repita una entrada por tramo.
  */
 export function legendUrl(layerId) {
-  return `${WMS_URL}?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=${WORKSPACE}:${encodeURIComponent(layerId)}&SCALE=${LEGEND_SCALE_DENOMINATOR}`;
+  const { STYLES, ENV } = layerWmsStyle(layerId);
+  const params = new URLSearchParams({
+    service: 'WMS', version: '1.1.1', request: 'GetLegendGraphic', format: 'image/png',
+    layer: `${WORKSPACE}:${layerId}`, style: STYLES, env: ENV, SCALE: LEGEND_SCALE_DENOMINATOR,
+  });
+  return `${WMS_URL}?${params}`;
 }
 
 /**
@@ -122,6 +127,34 @@ const QUERY_COLORS = ['#d17a18', '#4878cd', '#ba5d92', '#7b68c4', '#199b88', '#d
 
 export function queryLayerColor(layerId) {
   return QUERY_COLORS[Math.max(0, LAYERS.findIndex((layer) => layer.id === layerId)) % QUERY_COLORS.length];
+}
+
+const SPECIAL_STYLES = {
+  red_vial: 'red_vial_jerarquia',
+  vias_secundarias: 'vias_secundarias_jerarquia',
+  red_ferroviaria: 'red_ferroviaria_convencional',
+  puente_red_vial_puntos: 'puente_red_vial_puntos',
+  marcas_y_senales: 'marcas_y_senales',
+  senalizaciones: 'senalizaciones',
+  salvado_de_obstaculo: 'salvado_de_obstaculo',
+  localidades: 'localidades_poblacion',
+};
+const LINE_LAYERS = new Set([
+  'limite_politico_administrativo_lim', 'curso_de_agua_hid', 'muro_embalse',
+  'curvas_de_nivel', 'lineas_de_conduccion_ene',
+]);
+const AREA_LAYERS = new Set([
+  'provincias', 'pais_lim', 'ejido', 'isla', 'espejo_de_agua_hid',
+  'sue_costero', 'sue_hidromorfologico', 'sue_no_consolidado', 'sue_congelado', 'sue_consolidado',
+  'veg_arborea', 'veg_arbustiva', 'veg_cultivos', 'veg_hidrofila', 'veg_suelo_desnudo',
+]);
+
+export function layerWmsStyle(layerId) {
+  let style = SPECIAL_STYLES[layerId];
+  if (!style) {
+    style = LINE_LAYERS.has(layerId) ? 'paleta_linea' : AREA_LAYERS.has(layerId) ? 'paleta_area' : 'paleta_punto';
+  }
+  return { STYLES: `${WORKSPACE}:${style}`, ENV: `layerColor:${queryLayerColor(layerId)};layerOutline:#263746` };
 }
 
 // ---------------------------------------------------------------------------
