@@ -18,6 +18,7 @@ import Stroke from 'ol/style/Stroke';
 import CircleStyle from 'ol/style/Circle';
 import { CHACO_CENTER, CHACO_ZOOM, LAYERS, WMS_URL, WORKSPACE } from '../config.js';
 import { scaleDenominator } from '../lib/geo.js';
+import { removeDrawnFeatures } from '../lib/overlay.js';
 
 const overlayStyle = (feature) => {
   const type = feature.getGeometry().getType();
@@ -144,6 +145,7 @@ export default function MapView({
         }
       },
       clearOverlay: () => overlaySource.clear(),
+      clearDrawn: (tools) => removeDrawnFeatures(overlaySource, tools),
       refreshLayer: (id) => wmsById.get(id)?.getSource()?.refresh(),
       fitChaco: () => map.getView().animate({ center: fromLonLat(CHACO_CENTER), zoom: CHACO_ZOOM }),
     });
@@ -203,6 +205,7 @@ export default function MapView({
 
     draw.on('drawend', (event) => {
       const geometry = event.feature.getGeometry();
+      event.feature.set('drawTool', tool);
       if (tool === 'measure') {
         callbacksRef.current.onMeasure?.(getLength(geometry));
         return;

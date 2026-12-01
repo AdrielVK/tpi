@@ -258,6 +258,11 @@ export default function App() {
     setOverlayClearKey((key) => key + 1);
   }, []);
 
+  const clearResults = useCallback(() => {
+    setResults(null);
+    mapApi?.clearDrawn?.(['query-point', 'query-rect']);
+  }, [mapApi]);
+
   const zoomToResults = useCallback(() => {
     mapApi?.zoomToResults?.();
   }, [mapApi]);
@@ -433,7 +438,7 @@ export default function App() {
                 Resultados
               </h3>
               {results && (
-                <button type="button" className="btn btn--sm btn--ghost" onClick={() => setResults(null)}>
+                <button type="button" className="btn btn--sm btn--ghost" onClick={clearResults}>
                   <Eraser size={13} aria-hidden="true" />
                   Limpiar
                 </button>
