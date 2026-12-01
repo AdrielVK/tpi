@@ -101,6 +101,50 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+it('actualiza una observación consultada y solo la elimina tras confirmación', async () => {
+  const feature = {
+    id: 'observaciones.7',
+    properties: { nombre: 'Inspección inicial' },
+    geometry: { type: 'Point', coordinates: [-59, -27] },
+  };
+  const transactionResponse = (operation) => ({ ok: true, text: async () =>
+    `<wfs:TransactionResponse xmlns:wfs="http://www.opengis.net/wfs"><wfs:TransactionSummary><wfs:total${operation}>1</wfs:total${operation}></wfs:TransactionSummary></wfs:TransactionResponse>`,
+  });
+  const fetchMock = vi.fn(async (url, options) => {
+    if (options?.method === 'POST') {
+      return transactionResponse(options.body.includes('<wfs:Update') ? 'Updated' : 'Deleted');
+    }
+    const params = new URL(url).searchParams;
+    if (params.get('request') === 'DescribeFeatureType') {
+      return { ok: true, text: async () => '<schema targetNamespace="http://sig.local"/>' };
+    }
+    const features = params.get('typeName') === 'sig:observaciones' ? [feature] : [];
+    return { ok: true, json: async () => ({ type: 'FeatureCollection', features }) };
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  await markLayer('Observaciones (capa editable)');
+  await click('Consultar ubicación de prueba');
+  await click('Editar');
+  const name = container.querySelector('[role="dialog"] input[placeholder^="Ej.: Puente"]');
+  expect(name.value).toBe('Inspección inicial');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(name, 'Inspección revisada');
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await click('Guardar observación');
+  expect(container.querySelector('.result-table').textContent).toContain('Inspección revisada');
+  const posts = () => fetchMock.mock.calls.filter(([, options]) => options?.method === 'POST');
+  expect(posts()[0][1].body).toContain('fid="observaciones.7"');
+
+  await click('Eliminar');
+  await click('Cancelar');
+  expect(posts()).toHaveLength(1);
+  await click('Eliminar');
+  await click('Eliminar observación');
+  expect(posts()[1][1].body).toContain('fid="observaciones.7"');
+  expect(container.querySelector('.result-title')).toBeNull();
+});
+
 describe('limpieza de consultas', () => {
   it('quita los resultados y el dibujo de consulta y conserva las mediciones', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({

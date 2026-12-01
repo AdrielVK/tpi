@@ -1072,6 +1072,19 @@ input[type="range"] {
   padding: 9px 10px;
 }
 
+.observation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.observation-coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .result-title {
   font-family: var(--font-mono);
   font-size: 10.5px;

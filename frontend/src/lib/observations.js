@@ -1,4 +1,4 @@
-import { buildInsertXml, parseTransactionSummary } from './wfs.js';
+import { buildDeleteXml, buildInsertXml, buildUpdateXml, parseTransactionSummary } from './wfs.js';
 
 function readXml(text) {
   const xml = new DOMParser().parseFromString(text, 'application/xml');
@@ -22,7 +22,7 @@ async function requestXml(url, options) {
   return { xml, text };
 }
 
-export async function saveObservation({ baseUrl, workspace, layer, authorization, properties, lon, lat }) {
+async function transactObservation({ baseUrl, workspace, layer, authorization, ...data }, buildXml) {
   const wfsUrl = `${baseUrl}/${workspace}/wfs`;
   const describeUrl = new URL(wfsUrl);
   describeUrl.search = new URLSearchParams({
@@ -34,12 +34,30 @@ export async function saveObservation({ baseUrl, workspace, layer, authorization
   const namespace = schema.documentElement.getAttribute('targetNamespace');
   if (!namespace) throw new Error('GeoServer no informó el namespace de la capa editable.');
 
-  const body = buildInsertXml({ workspace, namespace, layer, properties, lon, lat });
+  const body = buildXml({ workspace, namespace, layer, ...data });
   const { text } = await requestXml(wfsUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/xml;charset=UTF-8', Authorization: authorization },
     body,
   });
-  const summary = parseTransactionSummary(text);
+  return parseTransactionSummary(text);
+}
+
+export async function saveObservation(options) {
+  const { featureId, lon, lat } = options;
+  if (!Number.isFinite(lon) || Math.abs(lon) > 180 || !Number.isFinite(lat) || Math.abs(lat) > 90) {
+    throw new Error('Ingresá una longitud entre -180 y 180 y una latitud entre -90 y 90.');
+  }
+  if (featureId !== undefined) {
+    const summary = await transactObservation(options, buildUpdateXml);
+    if (summary?.updated !== 1) throw new Error('GeoServer no confirmó la modificación de la observación.');
+    return;
+  }
+  const summary = await transactObservation(options, buildInsertXml);
   if (summary?.inserted !== 1) throw new Error('GeoServer no confirmó el alta de la observación.');
+}
+
+export async function deleteObservation(options) {
+  const summary = await transactObservation(options, buildDeleteXml);
+  if (summary?.deleted !== 1) throw new Error('GeoServer no confirmó la eliminación de la observación.');
 }

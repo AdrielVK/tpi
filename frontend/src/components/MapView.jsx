@@ -148,10 +148,9 @@ export default function MapView({
           map.getView().fit(extent, { padding: [60, 60, 60, 60], maxZoom: 17, duration: 300 });
         }
       },
-      clearOverlay: () => overlaySource.clear(),
       clearDrawn: (tools) => removeDrawnFeatures(overlaySource, tools),
       clearQuery: () => querySource.clear(),
-      refreshLayer: (id) => wmsById.get(id)?.getSource()?.refresh(),
+      refreshLayer: (id) => wmsById.get(id)?.getSource()?.updateParams({ _refresh: Date.now() }),
       fitChaco: () => map.getView().animate({ center: fromLonLat(CHACO_CENTER), zoom: CHACO_ZOOM }),
     });
 

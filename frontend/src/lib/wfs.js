@@ -80,18 +80,53 @@ export function buildInsertXml({
     .map(([key, value]) => `      <${workspace}:${key}>${escapeXml(String(value).trim())}</${workspace}:${key}>`)
     .join('\n');
 
+  return transactionXml(workspace, namespace, `  <wfs:Insert>
+    <${workspace}:${layer}>
+${fields}
+      <${workspace}:geom>${pointXml(lon, lat)}</${workspace}:geom>
+    </${workspace}:${layer}>
+  </wfs:Insert>`);
+}
+
+function pointXml(lon, lat) {
+  return `<gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>${lat} ${lon}</gml:pos></gml:Point>`;
+}
+
+function transactionXml(workspace, namespace, operation) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <wfs:Transaction service="WFS" version="1.1.0"
   xmlns:wfs="http://www.opengis.net/wfs"
   xmlns:${workspace}="${escapeXml(namespace)}"
+  xmlns:ogc="http://www.opengis.net/ogc"
   xmlns:gml="http://www.opengis.net/gml">
-  <wfs:Insert>
-    <${workspace}:${layer}>
-${fields}
-      <${workspace}:geom><gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>${lat} ${lon}</gml:pos></gml:Point></${workspace}:geom>
-    </${workspace}:${layer}>
-  </wfs:Insert>
+${operation}
 </wfs:Transaction>`;
+}
+
+function featureFilter(layer, featureId) {
+  const prefix = `${layer}.`;
+  if (typeof featureId !== 'string' || !featureId.startsWith(prefix) ||
+      !/^-?\d+$/.test(featureId.slice(prefix.length))) {
+    throw new Error('El identificador de la observación no es válido.');
+  }
+  return `<ogc:Filter><ogc:FeatureId fid="${escapeXml(featureId)}"/></ogc:Filter>`;
+}
+
+export function buildUpdateXml({ workspace, namespace, layer, featureId, properties, lon, lat }) {
+  const fields = Object.entries(properties).map(([name, value]) =>
+    `    <wfs:Property><wfs:Name>${escapeXml(name)}</wfs:Name><wfs:Value>${escapeXml(value)}</wfs:Value></wfs:Property>`,
+  ).join('\n');
+  return transactionXml(workspace, namespace, `  <wfs:Update typeName="${workspace}:${layer}">
+${fields}
+    <wfs:Property><wfs:Name>geom</wfs:Name><wfs:Value>${pointXml(lon, lat)}</wfs:Value></wfs:Property>
+    ${featureFilter(layer, featureId)}
+  </wfs:Update>`);
+}
+
+export function buildDeleteXml({ workspace, namespace, layer, featureId }) {
+  return transactionXml(workspace, namespace, `  <wfs:Delete typeName="${workspace}:${layer}">
+    ${featureFilter(layer, featureId)}
+  </wfs:Delete>`);
 }
 
 /** Extrae los totales de un TransactionResponse de WFS-T. Null si no es un exito. */

@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { Loader2, SearchX } from 'lucide-react';
-import { LAYERS, queryLayerColor } from '../config.js';
+import { Loader2, Pencil, SearchX, Trash2 } from 'lucide-react';
+import { INSERT_LAYER, LAYERS, queryLayerColor } from '../config.js';
 import { summarizeProperties } from '../lib/geo.js';
 
 const MAX_ROWS = 60;
@@ -8,7 +8,7 @@ const MAX_ROWS = 60;
 const labelFor = (id) => LAYERS.find((layer) => layer.id === id)?.label ?? id;
 
 /** Tabla de atributos de la consulta gráfica actual. */
-function LayerResults({ results }) {
+function LayerResults({ results, onEdit, onDelete }) {
   if (results.loading) {
     return (
       <div className="spinner">
@@ -49,6 +49,12 @@ function LayerResults({ results }) {
                 ))}
               </tbody>
             </table>
+            {results.layer === INSERT_LAYER && typeof feature.id === 'string' && (
+              <div className="observation-actions">
+                <button type="button" className="btn btn--sm" onClick={() => onEdit(feature)}><Pencil size={13} aria-hidden="true" /> Editar</button>
+                <button type="button" className="btn btn--sm btn--danger" onClick={() => onDelete(feature)}><Trash2 size={13} aria-hidden="true" /> Eliminar</button>
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -61,7 +67,7 @@ function LayerResults({ results }) {
   );
 }
 
-function ResultsPanel({ results, onZoom }) {
+function ResultsPanel({ results, onZoom, onEdit, onDelete }) {
   if (!results) {
     return <div className="empty-state"><SearchX size={26} aria-hidden="true" /><p>Marcá capas y consultá por punto o por área para ver sus atributos.</p></div>;
   }
@@ -74,7 +80,7 @@ function ResultsPanel({ results, onZoom }) {
       {results.map((group) => (
         <details className="query-result-group" key={group.layer} open>
           <summary><span className="query-color" style={{ backgroundColor: queryLayerColor(group.layer) }} aria-hidden="true" /><span>{labelFor(group.layer)}</span><span className="panel-count">{group.loading ? '…' : group.error ? 'Error' : group.geojson.features.length}</span></summary>
-          <div className="query-result-body"><LayerResults results={group} /></div>
+          <div className="query-result-body"><LayerResults results={group} onEdit={onEdit} onDelete={onDelete} /></div>
         </details>
       ))}
     </div>

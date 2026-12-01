@@ -37,7 +37,7 @@ import {
 } from './config.js';
 import { combineCql } from './lib/filters.js';
 import { buildGetFeatureUrl } from './lib/wfs.js';
-import { saveObservation } from './lib/observations.js';
+import { deleteObservation, saveObservation } from './lib/observations.js';
 import { formatDistance, formatScale } from './lib/geo.js';
 
 const TOOLS = [
@@ -240,33 +240,66 @@ export default function App() {
     setInsertDraft({ lon, lat });
   }, []);
 
-  const submitInsert = useCallback(
-    async ({ nombre, categoria, descripcion }) => {
-      if (!insertDraft) return;
+  const openObservation = useCallback((feature, deleting) => {
+    const [lon, lat] = feature.geometry?.coordinates ?? [];
+    setTool(null);
+    setNotice(null);
+    setInsertError(null);
+    setInsertDraft({ featureId: feature.id, properties: feature.properties, lon, lat, deleting });
+  }, []);
+
+  const closeObservation = useCallback(() => {
+    setInsertDraft(null);
+    setInsertError(null);
+    mapApi?.clearDrawn?.(['insert-point']);
+  }, [mapApi]);
+
+  const submitObservation = useCallback(
+    async (values) => {
+      if (!insertDraft || inserting) return;
+      const { featureId, deleting } = insertDraft;
       setInserting(true);
       setInsertError(null);
       try {
-        await saveObservation({
+        const connection = {
           baseUrl: GEOSERVER_URL,
           workspace: WORKSPACE,
           layer: INSERT_LAYER,
           authorization: geoserverAuthHeader(),
-          properties: { nombre, descripcion, categoria },
-          lon: insertDraft.lon,
-          lat: insertDraft.lat,
-        });
-        setInsertDraft(null);
-        setVisible((prev) => ({ ...prev, [INSERT_LAYER]: true }));
+          featureId,
+        };
+        const { lon, lat, ...properties } = values ?? {};
+        if (deleting) {
+          await deleteObservation(connection);
+        } else {
+          await saveObservation({ ...connection, properties, lon, lat });
+          setVisible((prev) => ({ ...prev, [INSERT_LAYER]: true }));
+        }
+        if (featureId) {
+          setResults((groups) => groups?.map((group) => {
+            if (group.layer !== INSERT_LAYER || !group.geojson) return group;
+            const features = group.geojson.features.flatMap((feature) => {
+              if (feature.id !== featureId) return [feature];
+              if (deleting) return [];
+              return [{
+                ...feature,
+                properties: { ...feature.properties, ...properties },
+                geometry: { type: 'Point', coordinates: [lon, lat] },
+              }];
+            });
+            return { ...group, geojson: { ...group.geojson, features } };
+          }) ?? null);
+        }
+        closeObservation();
         mapApi?.refreshLayer?.(INSERT_LAYER);
-        mapApi?.clearOverlay?.();
-        setNotice(`Observación guardada en ign250.${INSERT_LAYER}.`);
+        setNotice(deleting ? 'Observación eliminada.' : 'Observación guardada.');
       } catch (error) {
         setInsertError(String(error?.message ?? error));
       } finally {
         setInserting(false);
       }
     },
-    [insertDraft, mapApi],
+    [insertDraft, inserting, closeObservation, mapApi],
   );
 
   const clearMeasurements = useCallback(() => {
@@ -450,7 +483,12 @@ export default function App() {
                 </button>
               )}
             </div>
-            <ResultsPanel results={results} onZoom={zoomToResults} />
+            <ResultsPanel
+              results={results}
+              onZoom={zoomToResults}
+              onEdit={(feature) => openObservation(feature, false)}
+              onDelete={(feature) => openObservation(feature, true)}
+            />
           </section>
 
           <section className="section">
@@ -523,11 +561,8 @@ export default function App() {
           draft={insertDraft}
           submitting={inserting}
           error={insertError}
-          onCancel={() => {
-            setInsertDraft(null);
-            setInsertError(null);
-          }}
-          onSubmit={submitInsert}
+          onCancel={closeObservation}
+          onSubmit={submitObservation}
         />
       )}
     </div>
