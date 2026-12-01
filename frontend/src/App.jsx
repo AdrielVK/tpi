@@ -23,7 +23,6 @@ import InsertDialog from './components/InsertDialog.jsx';
 import {
   DEFAULT_ROAD_ACTIVE,
   DEFAULT_SECONDARY_ACTIVE,
-  FEATURE_NS,
   GEOSERVER_URL,
   INITIAL_VISIBILITY,
   INSERT_LAYER,
@@ -32,12 +31,12 @@ import {
   ROAD_PRESETS,
   SECONDARY_CLASSES,
   SECONDARY_PRESETS,
-  WFS_URL,
   WORKSPACE,
   geoserverAuthHeader,
 } from './config.js';
 import { combineCql } from './lib/filters.js';
-import { buildGetFeatureUrl, buildInsertXml, parseTransactionSummary } from './lib/wfs.js';
+import { buildGetFeatureUrl } from './lib/wfs.js';
+import { saveObservation } from './lib/observations.js';
 import { formatDistance, formatScale } from './lib/geo.js';
 
 const TOOLS = [
@@ -231,29 +230,15 @@ export default function App() {
       setInserting(true);
       setInsertError(null);
       try {
-        const xml = buildInsertXml({
+        await saveObservation({
+          baseUrl: GEOSERVER_URL,
           workspace: WORKSPACE,
-          namespace: FEATURE_NS,
           layer: INSERT_LAYER,
-          properties: { nombre, categoria, descripcion },
+          authorization: geoserverAuthHeader(),
+          properties: { nombre, descripcion, categoria },
           lon: insertDraft.lon,
           lat: insertDraft.lat,
         });
-        const response = await fetch(WFS_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/xml;charset=UTF-8',
-            Authorization: geoserverAuthHeader(),
-          },
-          body: xml,
-        });
-        const text = await response.text();
-        const summary = parseTransactionSummary(text);
-        if (!response.ok || !summary || summary.inserted < 1) {
-          throw new Error(
-            'GeoServer rechazo el alta. Verifique que WFS-T este habilitado y que exista ign250.observaciones.',
-          );
-        }
         setInsertDraft(null);
         setVisible((prev) => ({ ...prev, [INSERT_LAYER]: true }));
         mapApi?.refreshLayer?.(INSERT_LAYER);

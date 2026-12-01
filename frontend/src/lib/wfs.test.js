@@ -97,7 +97,7 @@ describe('buildInsertXml', () => {
     expect(xml).toContain('<sig:observaciones>');
     expect(xml).toContain('<sig:nombre>Puente &lt;1&gt;</sig:nombre>');
     expect(xml).toContain('<sig:descripcion>nota &amp; detalle</sig:descripcion>');
-    expect(xml).toContain('<gml:Point srsName="EPSG:4326"><gml:pos>-58.98 -27.45</gml:pos></gml:Point>');
+    expect(xml).toContain('<gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>-27.45 -58.98</gml:pos></gml:Point>');
   });
 
   it('omite propiedades vacias', () => {

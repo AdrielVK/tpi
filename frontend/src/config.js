@@ -8,8 +8,6 @@ const rawUrl = import.meta.env.VITE_GEOSERVER_URL ?? '/geoserver';
 /** URL base de GeoServer, sin barra final. */
 export const GEOSERVER_URL = new URL(String(rawUrl), window.location.origin).href.replace(/\/$/, '');
 export const WORKSPACE = 'sig';
-/** Namespace XML de las features del workspace (confirmado por DescribeFeatureType). */
-export const FEATURE_NS = 'http://sig.local';
 /** Capa vectorial creada a tal fin para el alta de features (WFS-T). */
 export const INSERT_LAYER = 'observaciones';
 /** Escala nominal de las capas del SIG IGN 250. */

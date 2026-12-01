@@ -88,7 +88,7 @@ export function buildInsertXml({
   <wfs:Insert>
     <${workspace}:${layer}>
 ${fields}
-      <${workspace}:geom><gml:Point srsName="EPSG:4326"><gml:pos>${lon} ${lat}</gml:pos></gml:Point></${workspace}:geom>
+      <${workspace}:geom><gml:Point srsName="urn:ogc:def:crs:EPSG::4326"><gml:pos>${lat} ${lon}</gml:pos></gml:Point></${workspace}:geom>
     </${workspace}:${layer}>
   </wfs:Insert>
 </wfs:Transaction>`;
