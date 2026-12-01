@@ -6,6 +6,9 @@ $AUTH = "admin:geoserver"
 Write-Host "== Creando Workspace 'sig'..."
 curl.exe -s -u $AUTH -X POST -H "Content-type: text/xml" -d "<workspace><name>sig</name></workspace>" "$GS/workspaces" -o $null -w "HTTP %{http_code}`n"
 
+Write-Host "== Namespace URI (el frontend espera http://sig.local para el WFS-T)..."
+curl.exe -s -u $AUTH -X PUT -H "Content-type: text/xml" -d "<namespace><prefix>sig</prefix><uri>http://sig.local</uri></namespace>" "$GS/namespaces/sig" -o $null -w "HTTP %{http_code}`n"
+
 Write-Host "== Creando Store PostGIS 'ign250'..."
 $storeXml = @"
 <dataStore>
