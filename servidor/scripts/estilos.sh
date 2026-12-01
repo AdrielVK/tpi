@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Publica los SLD de servidor/estilos/ en GeoServer y los asigna como estilo
-# por defecto a las capas de vias de comunicacion y localidades.
+# por defecto a cada capa (vias de comunicacion y localidades).
 # Requiere los contenedores levantados. Se puede correr desde cualquier carpeta.
 # ==============================================================================
 set -u
@@ -54,6 +54,6 @@ assign puente_red_vial_puntos puente_red_vial_puntos
 assign senalizaciones         senalizaciones
 assign marcas_y_senales       marcas_y_senales
 assign salvado_de_obstaculo   salvado_de_obstaculo
-assign localidades           localidades_poblacion
+assign localidades            localidades_poblacion
 
 echo "== Listo. Verificar en Data -> Layers de GeoServer o por GetLegendGraphic."

@@ -119,7 +119,7 @@ chmod +x scripts/crear_geoserver.sh
 
 Cada línea de publicación debe devolver `HTTP 201`. El workspace y el store pueden devolver `HTTP 401` o `409` si ya existían; no es un problema.
 
-Después de publicar las capas, cargá los estilos de las vías de comunicación y de localidades:
+Después de publicar las capas, cargá los estilos SLD (vías de comunicación, símbolos puntuales y localidades):
 
 ```bash
 chmod +x scripts/estilos.sh
@@ -171,6 +171,47 @@ Desde 1:2.000.000 el trazo no se reduce más: a nivel país queda fino pero legi
 
 **Nota de datos.** `vias_secundarias` casi no tiene features en Chaco (se concentran en Patagonia), así que es esperable no verlas en la vista provincial. La capa no trae atributo urbano/rural: "Vecinal" se usa para calles y caminos locales.
 
+### Localidades por cantidad de población
+
+La capa `localidades` usa el SLD `localidades_poblacion.sld`: un símbolo graduado en 10 tramos sobre el atributo `canthab` (habitantes). El tamaño base 1x es 6 px (el mismo del estilo `point` por defecto de GeoServer) y cada tramo lo multiplica:
+
+| Tramo | Habitantes | Factor | Tamaño | Features |
+|---|---|---|---|---|
+| 1 | menos de 1.000 | 1x | 6,0 px | 9.215 |
+| 2 | 1.000 – 9.999 | 1,1x | 6,6 px | 1.128 |
+| 3 | 10.000 – 29.999 | 1,2x | 7,2 px | 251 |
+| 4 | 30.000 – 44.999 | 1,3x | 7,8 px | 62 |
+| 5 | 45.000 – 69.999 | 1,5x | 9,0 px | 53 |
+| 6 | 70.000 – 99.999 | 1,8x | 10,8 px | 39 |
+| 7 | 100.000 – 149.999 | 2,2x | 13,2 px | 24 |
+| 8 | 150.000 – 299.999 | 2,7x | 16,2 px | 24 |
+| 9 | 300.000 – 499.999 | 3x | 18,0 px | 4 |
+| 10 | 500.000 o más | 3,5x | 21,0 px | 4 |
+
+Los límites se interpretan como intervalos `[inferior, superior)`: un valor exacto de 1.000 cae en el tramo 2. El tramo 1 incluye además los `canthab` nulos, para que ninguna feature quede sin dibujar. Partición verificada: 9.215 + 1.128 + 251 + 62 + 53 + 39 + 24 + 24 + 4 + 4 = 10.804 features, sin solapamiento.
+
+**Adaptación por escala.** El tamaño no es fijo en todos los zooms. Como el símbolo se define en píxeles, si no se ajustara parecería crecer respecto del mapa al alejar el zoom. Igual que en la red vial, el SLD repite los 10 tramos de población en 5 tramos de escala:
+
+| Escala de visualización | Factor | Tamaño (tramo 1 → 10) | Tipos |
+|---|---|---|---|
+| ≤ 1:250.000 | 100% | 6,0 → 21,0 px | todos |
+| 1:250.000 – 1:500.000 | 80% | 4,8 → 16,8 px | todos |
+| 1:500.000 – 1:1.000.000 | 65% | 3,9 → 13,7 px | todos |
+| 1:1.000.000 – 1:2.000.000 | 50% (piso) | 3,0 → 10,5 px | todos |
+| ≥ 1:2.000.000 | 50% | 3,0 → 10,5 px | solo urbanos |
+
+La capa **nunca se oculta**: al alejar, el símbolo se achica hasta el piso del 50% y se mantiene legible.
+
+**Filtro urbano desde 1:2.000.000.** A partir de esa escala se pinta solo `tipo IN ('Ciudad', 'Cabecera de Partido o Departamento', 'Capital de Provincia', 'Capital de Nación')` (982 features). El resto (Lugar o Paraje, Localidad, Caserío, Pueblo, Colonia, Barrio, Villa: 9.822) se elimina para evitar el "bulto" de miles de puntos a escala país.
+
+**Nota de datos sobre `tipo`.** La clasificación no coincide con el tamaño real: `Cabecera de Partido o Departamento` incluye a Rosario (908.163) y Mar del Plata (512.129), y `Ciudad` incluye 311 lugares de menos de 10.000 habitantes. Por eso el filtro conserva los cuatro tipos urbanos juntos. Si se quisiera "ciudad" por tamaño y no por tipo, el corte natural es `canthab >= 10.000` (461 features).
+
+**Leyenda.** Se pide con `SCALE=200000`, dentro del primer tramo (100%): en los bordes exactos entre tramos GeoServer considera activos los dos y la leyenda mostraría las clases duplicadas.
+
+**Nota de datos.** `canthab` viene en 0 cuando no hay dato (7.448 de 10.804 filas), por lo que la mayoría de las localidades se dibuja a 1x: son lugares y parajes, no ciudades. Solo 4 features superan los 500.000 habitantes (Córdoba, Rosario, San Miguel de Tucumán y Mar del Plata).
+
+**Símbolo.** Círculo relleno azul petróleo `#1f4e79` con halo blanco de 0,6 px. El círculo es el estándar cartográfico para símbolos graduados de población (el tamaño codifica la cantidad) y el halo lo separa del mapa base OSM sin depender de un color de fondo. El tono no choca con los resaltados de la app (verde/ámbar).
+
 ## 8. Probar que todo funciona
 
 **Servicios OGC** (abrir en el navegador):
@@ -221,18 +262,7 @@ Funcionalidades (consigna a.3):
 - Medición de distancias (geodésica, en metros/kilómetros).
 - Alta de nuevas observaciones por WFS-T en `ign250.observaciones` (se dibuja un punto y se completan los atributos).
 
-**Interfaz (Meridiano Glass).** Mapa a pantalla completa con paneles flotantes de vidrio esmerilado, acento aguamarina `#14B8A6` y tipografía Inter + JetBrains Mono. Incluye tema claro/oscuro (botón en el header, o `?theme=dark` para probar), paneles colapsables, árbol de capas en acordeones con buscador, contador y opacidad por capa, herramientas en grilla 2×2 y estados vacíos con iconos. `localidades` inicia apagada y se activa desde Capas.
-
-El estilo `localidades_poblacion` usa el atributo `canthab` para graduar el diámetro de los círculos según estos rangos. La leyenda de GeoServer muestra las mismas clases.
-
-| Habitantes | Diámetro |
-|---|---|
-| 1 a 2.000 | 6 px |
-| 2.001 a 10.000 | 9 px |
-| 10.001 a 50.000 | 13 px |
-| 50.001 a 100.000 | 18 px |
-| Más de 100.000 | 24 px |
-| Cero, valor negativo o nulo | Rombo gris de 6 px |
+**Interfaz (Meridiano Glass).** Mapa a pantalla completa con paneles flotantes de vidrio esmerilado, acento aguamarina `#14B8A6` y tipografía Inter + JetBrains Mono. Incluye tema claro/oscuro (botón en el header, o `?theme=dark` para probar), paneles colapsables, árbol de capas en acordeones con buscador, contador y opacidad por capa, herramientas en grilla 2×2 y estados vacíos con iconos. `localidades` inicia apagada para no saturar la vista provincial (son 10.804 puntos); ya tiene su estilo graduado por población, con tamaño adaptado a la escala y solo ciudades desde 1:2.000.000. Se activa desde Capas.
 
 Configuración opcional (variables de entorno al ejecutar `npm run dev`):
 
@@ -258,7 +288,7 @@ npm test        # tests de los helpers (Vitest)
 npm run build   # build de producción en frontend/dist
 ```
 
-> La leyenda se genera con GetLegendGraphic. Las capas de vías de comunicación tienen SLD por clase y localidades tiene tamaños graduados por población. Las demás capas usan el estilo por defecto de GeoServer. La vista del mapa trabaja en EPSG:3857; los datos se consultan y escriben en EPSG:4326.
+> La leyenda se genera con GetLegendGraphic: las capas de vías de comunicación y `localidades` tienen SLD propio, así que muestran su jerarquía real. El resto de las capas usa el estilo por defecto de GeoServer. La vista del mapa trabaja en EPSG:3857; los datos se consultan y escriben en EPSG:4326.
 
 > El subfiltro de componentes viaja como `CQL_FILTER` al WMS (render) y al WFS (consultas). En WFS 1.1.0 el área se expresa como `BBOX` dentro del mismo CQL (GeoServer no acepta `bbox` y `cql_filter` juntos) y, para EPSG:4326, usa orden de ejes **lat,lon**.
 
@@ -343,14 +373,14 @@ Estas credenciales son solo para el entorno local del TP. No usarlas en un entor
 - [x] Publicación de las capas en GeoServer (WMS / WFS)
 - [x] Capa editable `observaciones` publicada con WFS-T
 - [x] Estilos SLD de vías de comunicación en `servidor/estilos/`: jerarquía por clase, gama de color y ancho adaptado a la escala (piso desde 1:2.000.000)
-- [x] Estilo de localidades con tamaños graduados por población y símbolo para valores cero o sin informar
+- [x] Estilo SLD de `localidades`: símbolo graduado en 10 tramos según `canthab` (habitantes), tamaño adaptado a la escala y filtro de tipos urbanos desde 1:2.000.000
 - [x] Aplicación web en `frontend/` (consigna a.3): navegación, activar/desactivar capas, leyenda, consultas por punto/área, medición y alta WFS-T
 - [x] Subfiltro por componente de las redes viales (rutas, caminos, calles, huellas/senderos)
 - [x] Rediseño de UI "Meridiano Glass": glassmorphism, paneles flotantes, tema claro/oscuro, paneles colapsables, opacidad por capa
 
 ### Pendiente
 
-- [ ] Estilos SLD del resto de las capas (hidrografía, suelos, vegetación, etc.)
+- [ ] Estilos SLD del resto de las capas (hidrografía, suelos, vegetación, etc.), hoy con el estilo por defecto de GeoServer
 - [ ] Análisis de la RN11 (longitud, buffers de 10 y 20 km, población, puentes) — consigna b
 - [ ] Informe de la consigna b
 - [ ] Mapa A4 en PDF (consigna c)
