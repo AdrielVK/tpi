@@ -72,6 +72,7 @@ export default function MapView({
   const mapRef = useRef(null);
   const wmsRef = useRef(null);
   const overlayRef = useRef(null);
+  const querySourceRef = useRef(null);
   const resultsSourceRef = useRef(null);
   const drawRef = useRef(null);
   const callbacksRef = useRef({});
@@ -80,8 +81,10 @@ export default function MapView({
 
   useEffect(() => {
     const overlaySource = new VectorSource();
+    const querySource = new VectorSource();
     const resultsSource = new VectorSource();
     overlayRef.current = overlaySource;
+    querySourceRef.current = querySource;
     resultsSourceRef.current = resultsSource;
 
     const baseLayer = new TileLayer({ source: new OSM() });
@@ -116,6 +119,7 @@ export default function MapView({
         ...wmsLayers,
         new VectorLayer({ source: resultsSource, zIndex: 80, style: resultsStyle }),
         new VectorLayer({ source: overlaySource, zIndex: 90, style: overlayStyle }),
+        new VectorLayer({ source: querySource, zIndex: 91, style: overlayStyle }),
       ],
       view: new View({ center: fromLonLat(CHACO_CENTER), zoom: CHACO_ZOOM }),
       controls: defaultControls().extend([new ScaleLine({ units: 'metric' })]),
@@ -146,6 +150,7 @@ export default function MapView({
       },
       clearOverlay: () => overlaySource.clear(),
       clearDrawn: (tools) => removeDrawnFeatures(overlaySource, tools),
+      clearQuery: () => querySource.clear(),
       refreshLayer: (id) => wmsById.get(id)?.getSource()?.refresh(),
       fitChaco: () => map.getView().animate({ center: fromLonLat(CHACO_CENTER), zoom: CHACO_ZOOM }),
     });
@@ -198,9 +203,15 @@ export default function MapView({
     if (tool === 'measure') {
       draw = new Draw({ source: overlayRef.current, type: 'LineString' });
     } else if (tool === 'query-rect') {
-      draw = new Draw({ source: overlayRef.current, type: 'Circle', geometryFunction: createBox() });
+      draw = new Draw({ source: querySourceRef.current, type: 'Circle', geometryFunction: createBox() });
+    } else if (tool === 'query-point') {
+      draw = new Draw({ source: querySourceRef.current, type: 'Point' });
     } else {
       draw = new Draw({ source: overlayRef.current, type: 'Point' });
+    }
+
+    if (tool.startsWith('query-')) {
+      draw.on('drawstart', () => querySourceRef.current.clear());
     }
 
     draw.on('drawend', (event) => {
