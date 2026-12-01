@@ -118,6 +118,12 @@ export const INITIAL_VISIBILITY = Object.fromEntries(
   LAYERS.map((layer) => [layer.id, Boolean(layer.visible)]),
 );
 
+const QUERY_COLORS = ['#d17a18', '#4878cd', '#ba5d92', '#7b68c4', '#199b88', '#d35b4c', '#7c9130', '#398bad'];
+
+export function queryLayerColor(layerId) {
+  return QUERY_COLORS[Math.max(0, LAYERS.findIndex((layer) => layer.id === layerId)) % QUERY_COLORS.length];
+}
+
 // ---------------------------------------------------------------------------
 // Subfiltros de las redes viales (se aplican por CQL_FILTER en WMS y WFS)
 // ---------------------------------------------------------------------------

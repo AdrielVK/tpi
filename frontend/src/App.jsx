@@ -20,6 +20,7 @@ import LayerPanel from './components/LayerPanel.jsx';
 import LegendPanel from './components/LegendPanel.jsx';
 import ResultsPanel from './components/ResultsPanel.jsx';
 import InsertDialog from './components/InsertDialog.jsx';
+import QueryLayerPicker from './components/QueryLayerPicker.jsx';
 import {
   DEFAULT_ROAD_ACTIVE,
   DEFAULT_SECONDARY_ACTIVE,
@@ -43,7 +44,7 @@ const TOOLS = [
   {
     id: 'query-point',
     label: 'Consultar punto',
-    hint: 'Hacé clic en el mapa para consultar la capa elegida en ese punto.',
+    hint: 'Hacé clic en el mapa para consultar las capas marcadas en ese punto.',
     icon: MapPin,
   },
   {
@@ -83,11 +84,19 @@ const getInitialTheme = () => {
 
 const INITIAL_OPACITY = Object.fromEntries(LAYERS.map((layer) => [layer.id, 1]));
 
+function getInitialQueryLayers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('meridiano-query-layers'));
+    if (Array.isArray(saved)) return LAYERS.filter((layer) => saved.includes(layer.id)).map((layer) => layer.id);
+  } catch { /* almacenamiento no disponible */ }
+  return ['red_vial'];
+}
+
 export default function App() {
   const [visible, setVisible] = useState(INITIAL_VISIBILITY);
   const [opacity, setOpacity] = useState(INITIAL_OPACITY);
   const [tool, setTool] = useState(null);
-  const [queryLayer, setQueryLayer] = useState('red_vial');
+  const [queryLayers, setQueryLayers] = useState(getInitialQueryLayers);
   const [results, setResults] = useState(null);
   const queryRequest = useRef(null);
   const [measurements, setMeasurements] = useState([]);
@@ -104,6 +113,12 @@ export default function App() {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('meridiano-query-layers', JSON.stringify(queryLayers));
+    } catch { /* almacenamiento no disponible */ }
+  }, [queryLayers]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -171,46 +186,47 @@ export default function App() {
 
   const handleQuery = useCallback(
     async ({ mode, point4326, extent4326, toleranceDegrees }) => {
+      if (!queryLayers.length) return;
       queryRequest.current?.abort();
       const controller = new AbortController();
       queryRequest.current = controller;
       setTool(null);
       setNotice(null);
-      setResults({ layer: queryLayer, loading: true, geojson: null });
-      try {
-        const cqlFilter =
-          queryLayer === 'red_vial'
-            ? roadCql
-            : queryLayer === 'vias_secundarias'
-              ? secondaryCql
-              : '';
-        const url = buildGetFeatureUrl({
-          baseUrl: GEOSERVER_URL,
-          workspace: WORKSPACE,
-          layer: queryLayer,
-          mode,
-          point4326,
-          extent4326,
-          toleranceDegrees,
-          cqlFilter,
-          maxFeatures: 200,
-        });
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error(`WFS respondio HTTP ${response.status}`);
-        const geojson = await response.json();
+      setResults(queryLayers.map((layer) => ({ layer, loading: true, geojson: null })));
+      await Promise.all(queryLayers.map(async (layer) => {
+        let result;
+        try {
+          const url = buildGetFeatureUrl({
+            baseUrl: GEOSERVER_URL,
+            workspace: WORKSPACE,
+            layer,
+            mode,
+            point4326,
+            extent4326,
+            toleranceDegrees,
+            cqlFilter: wmsFilters[layer] ?? '',
+            maxFeatures: 200,
+          });
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error(`WFS respondio HTTP ${response.status}`);
+          const geojson = await response.json();
+          if (geojson?.type !== 'FeatureCollection' || !Array.isArray(geojson.features)) {
+            throw new Error('GeoServer no devolvió una colección de entidades.');
+          }
+          result = { layer, geojson, loading: false };
+        } catch (error) {
+          result = {
+            layer,
+            error: String(error?.message ?? error),
+            geojson: null,
+            loading: false,
+          };
+        }
         if (controller.signal.aborted) return;
-        setResults({ layer: queryLayer, geojson, loading: false });
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setResults({
-          layer: queryLayer,
-          error: String(error?.message ?? error),
-          geojson: null,
-          loading: false,
-        });
-      }
+        setResults((groups) => groups?.map((group) => group.layer === layer ? result : group));
+      }));
     },
-    [queryLayer, roadCql, secondaryCql],
+    [queryLayers, wmsFilters],
   );
 
   const handleMeasure = useCallback((meters) => {
@@ -388,16 +404,10 @@ export default function App() {
           </div>
 
           <section className="section">
-            <label className="field">
-              Capa de consulta
-              <select value={queryLayer} onChange={(event) => setQueryLayer(event.target.value)}>
-                {LAYERS.map((layer) => (
-                  <option key={layer.id} value={layer.id}>
-                    {layer.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <QueryLayerPicker selected={queryLayers} visible={visible} onChange={(layers) => {
+              setQueryLayers(layers);
+              if (!layers.length && tool?.startsWith('query-')) setTool(null);
+            }} />
 
             <div className="tool-grid">
               {TOOLS.map((entry) => {
@@ -409,6 +419,7 @@ export default function App() {
                     type="button"
                     className={`tool-btn${active ? ' is-active' : ''}`}
                     aria-pressed={active}
+                    disabled={entry.id.startsWith('query-') && !queryLayers.length}
                     onClick={() => {
                       setNotice(null);
                       setTool((current) => (current === entry.id ? null : entry.id));
@@ -422,7 +433,7 @@ export default function App() {
             </div>
 
             <p className="hint">
-              La consulta aplica a la capa elegida. El alta escribe en <code>{INSERT_LAYER}</code>.
+              La consulta aplica a las capas marcadas. El alta escribe en <code>{INSERT_LAYER}</code>.
             </p>
           </section>
 

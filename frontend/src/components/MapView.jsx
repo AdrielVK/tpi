@@ -16,7 +16,7 @@ import Style from 'ol/style/Style';
 import Fill from 'ol/style/Fill';
 import Stroke from 'ol/style/Stroke';
 import CircleStyle from 'ol/style/Circle';
-import { CHACO_CENTER, CHACO_ZOOM, LAYERS, WMS_URL, WORKSPACE } from '../config.js';
+import { CHACO_CENTER, CHACO_ZOOM, LAYERS, WMS_URL, WORKSPACE, queryLayerColor } from '../config.js';
 import { scaleDenominator } from '../lib/geo.js';
 import { removeDrawnFeatures } from '../lib/overlay.js';
 
@@ -40,12 +40,12 @@ const overlayStyle = (feature) => {
   return new Style({ stroke: new Stroke({ color: '#d32f2f', width: 3 }) });
 };
 
-const resultsStyle = new Style({
-  fill: new Fill({ color: 'rgba(255, 193, 7, 0.35)' }),
-  stroke: new Stroke({ color: '#ff8f00', width: 3 }),
+const resultsStyle = (layer) => new Style({
+  fill: new Fill({ color: `${queryLayerColor(layer)}55` }),
+  stroke: new Stroke({ color: queryLayerColor(layer), width: 3 }),
   image: new CircleStyle({
     radius: 6,
-    fill: new Fill({ color: '#ff8f00' }),
+    fill: new Fill({ color: queryLayerColor(layer) }),
     stroke: new Stroke({ color: '#ffffff', width: 2 }),
   }),
 });
@@ -117,7 +117,7 @@ export default function MapView({
       layers: [
         baseLayer,
         ...wmsLayers,
-        new VectorLayer({ source: resultsSource, zIndex: 80, style: resultsStyle }),
+        new VectorLayer({ source: resultsSource, zIndex: 80 }),
         new VectorLayer({ source: overlaySource, zIndex: 90, style: overlayStyle }),
         new VectorLayer({ source: querySource, zIndex: 91, style: overlayStyle }),
       ],
@@ -257,13 +257,16 @@ export default function MapView({
     const source = resultsSourceRef.current;
     if (!source) return;
     source.clear();
-    const geojson = results?.geojson;
-    if (!geojson?.features?.length) return;
-    const features = new GeoJSON().readFeatures(geojson, {
-      dataProjection: 'EPSG:4326',
-      featureProjection: 'EPSG:3857',
-    });
-    source.addFeatures(features);
+    for (const group of results ?? []) {
+      if (!group.geojson?.features?.length) continue;
+      const style = resultsStyle(group.layer);
+      const features = new GeoJSON().readFeatures(group.geojson, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857',
+      });
+      for (const feature of features) feature.setStyle(style);
+      source.addFeatures(features);
+    }
   }, [results]);
 
   useEffect(() => {

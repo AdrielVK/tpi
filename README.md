@@ -258,7 +258,7 @@ Funcionalidades (consigna a.3):
 - Activar/desactivar capas desde el panel izquierdo (catálogo agrupado con buscador).
 - Subfiltro por componente de las redes viales: rutas nacionales/provinciales, caminos locales, huellas/senderos. Se aplica al mapa **y** a las consultas.
 - Leyenda por capa (`GetLegendGraphic`) y escala de visualización viva (1:N).
-- Consulta gráfica por **punto** y por **rectángulo** sobre la capa elegida, con tabla de atributos y resaltado en el mapa.
+- Consulta gráfica por **punto** y por **rectángulo** sobre las capas marcadas mediante checkboxes. La selección se conserva al recargar. Los resultados se agrupan por capa, con colores de resaltado y un límite de 200 entidades por capa. Cada capa informa sus errores de forma independiente.
 - Medición de distancias (geodésica, en metros/kilómetros).
 - Alta de nuevas observaciones por WFS-T en `ign250.observaciones` (se dibuja un punto y se completan los atributos).
 

@@ -15,6 +15,9 @@ vi.mock('./components/MapView.jsx', () => ({
       createElement('button', {
         onClick: () => onQuery({ mode: 'point', point4326: [-59, -27] }),
       }, 'Consultar ubicación de prueba'),
+      createElement('button', {
+        onClick: () => onQuery({ mode: 'bbox', extent4326: [-60, -28, -58, -26] }),
+      }, 'Consultar área de prueba'),
       createElement('button', { onClick: () => onMeasure(123) }, 'Agregar medición de prueba'),
     );
   },
@@ -33,10 +36,63 @@ beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   clearQuery.mockClear();
+  localStorage.clear();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
   await act(async () => root.render(createElement(App)));
+});
+
+async function markLayer(label) {
+  const option = [...container.querySelectorAll('.query-layer-option')].find((entry) => entry.textContent.trim() === label);
+  expect(option).toBeDefined();
+  await act(async () => option.querySelector('input').click());
+}
+
+describe('consultas de múltiples capas', () => {
+  it.each(['Consultar ubicación de prueba', 'Consultar área de prueba'])('consulta las capas marcadas en paralelo (%s)', async (button) => {
+    let finishRoad;
+    const roadResponse = new Promise((resolve) => { finishRoad = resolve; });
+    const fetchMock = vi.fn((url) => {
+      const layer = new URL(url).searchParams.get('typeName');
+      if (layer === 'sig:red_vial') return roadResponse;
+      return Promise.resolve({ ok: true, json: async () => ({ type: 'FeatureCollection', features: [{ id: 'localidades.1', properties: {} }] }) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await markLayer('Localidades');
+    await click(button);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain('localidades.1');
+    expect(container.querySelectorAll('.spinner')).toHaveLength(1);
+    const params = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams);
+    expect(params.map((entry) => entry.get('typeName'))).toEqual(['sig:red_vial', 'sig:localidades']);
+    expect(params[0].get('maxFeatures')).toBe('200');
+
+    await act(async () => finishRoad({ ok: true, json: async () => ({ type: 'FeatureCollection', features: [{ id: 'red_vial.1', properties: {} }] }) }));
+    expect(container.querySelectorAll('.query-result-group')).toHaveLength(2);
+    expect(container.querySelectorAll('.result-title')).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem('meridiano-query-layers'))).toEqual(['red_vial', 'localidades']);
+    await click('Limpiar');
+    expect(container.querySelectorAll('.query-result-group')).toHaveLength(0);
+    expect(clearQuery).toHaveBeenCalledOnce();
+  });
+
+  it('conserva los resultados de las demás capas si una falla', async () => {
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      if (new URL(url).searchParams.get('typeName') === 'sig:red_vial') return Promise.reject(new Error('Fallo de red'));
+      return Promise.resolve({ ok: true, json: async () => ({ type: 'FeatureCollection', features: [{ id: 'localidades.1', properties: {} }] }) });
+    }));
+    await markLayer('Localidades');
+    await click('Consultar ubicación de prueba');
+    expect(container.querySelector('[role="alert"]').textContent).toContain('Fallo de red');
+    expect(container.querySelector('.result-title').textContent).toBe('localidades.1');
+  });
+
+  it('deshabilita la consulta cuando no hay capas marcadas', async () => {
+    await click('Desmarcar todas');
+    const queryTools = [...container.querySelectorAll('.tool-btn')].slice(0, 2);
+    expect(queryTools.every((button) => button.disabled)).toBe(true);
+  });
 });
 
 afterEach(async () => {

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Loader2, SearchX } from 'lucide-react';
-import { LAYERS } from '../config.js';
+import { LAYERS, queryLayerColor } from '../config.js';
 import { summarizeProperties } from '../lib/geo.js';
 
 const MAX_ROWS = 60;
@@ -8,16 +8,7 @@ const MAX_ROWS = 60;
 const labelFor = (id) => LAYERS.find((layer) => layer.id === id)?.label ?? id;
 
 /** Tabla de atributos de la consulta gráfica actual. */
-function ResultsPanel({ results, onZoom }) {
-  if (!results) {
-    return (
-      <div className="empty-state">
-        <SearchX size={26} aria-hidden="true" />
-        <p>Elegí una capa y consultá por punto o por área para ver sus atributos.</p>
-      </div>
-    );
-  }
-
+function LayerResults({ results }) {
   if (results.loading) {
     return (
       <div className="spinner">
@@ -28,7 +19,7 @@ function ResultsPanel({ results, onZoom }) {
   }
 
   if (results.error) {
-    return <p className="error">Error al consultar: {results.error}</p>;
+    return <p className="error" role="alert">Error al consultar: {results.error}</p>;
   }
 
   const features = results.geojson?.features ?? [];
@@ -43,14 +34,7 @@ function ResultsPanel({ results, onZoom }) {
 
   return (
     <div>
-      <div className="result-head">
-        <span>
-          <strong className="mono">{features.length}</strong> resultado(s) en {labelFor(results.layer)}
-        </span>
-        <button type="button" className="btn btn--sm" onClick={onZoom}>
-          Zoom
-        </button>
-      </div>
+      {features.length === 200 && <p className="legend-note">Se alcanzó el límite de 200 entidades. Consultá un área más pequeña para reducir los resultados.</p>}
       <ol className="result-list">
         {features.slice(0, MAX_ROWS).map((feature, index) => (
           <li key={feature.id ?? index} className="result-card">
@@ -73,6 +57,26 @@ function ResultsPanel({ results, onZoom }) {
           Mostrando {MAX_ROWS} de {features.length} resultados.
         </p>
       )}
+    </div>
+  );
+}
+
+function ResultsPanel({ results, onZoom }) {
+  if (!results) {
+    return <div className="empty-state"><SearchX size={26} aria-hidden="true" /><p>Marcá capas y consultá por punto o por área para ver sus atributos.</p></div>;
+  }
+  const total = results.reduce((count, group) => count + (group.geojson?.features?.length ?? 0), 0);
+  return (
+    <div className="query-results">
+      <div className="result-head"><span><strong className="mono">{total}</strong> entidades · {results.length} {results.length === 1 ? 'capa' : 'capas'}</span>
+        {total > 0 && <button type="button" className="btn btn--sm" onClick={onZoom}>Zoom</button>}
+      </div>
+      {results.map((group) => (
+        <details className="query-result-group" key={group.layer} open>
+          <summary><span className="query-color" style={{ backgroundColor: queryLayerColor(group.layer) }} aria-hidden="true" /><span>{labelFor(group.layer)}</span><span className="panel-count">{group.loading ? '…' : group.error ? 'Error' : group.geojson.features.length}</span></summary>
+          <div className="query-result-body"><LayerResults results={group} /></div>
+        </details>
+      ))}
     </div>
   );
 }
