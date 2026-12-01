@@ -119,7 +119,7 @@ chmod +x scripts/crear_geoserver.sh
 
 Cada línea de publicación debe devolver `HTTP 201`. El workspace y el store pueden devolver `HTTP 401` o `409` si ya existían; no es un problema.
 
-Después de publicar las capas, cargá los estilos de las vías de comunicación (jerarquía de rutas y símbolos):
+Después de publicar las capas, cargá los estilos de las vías de comunicación y de localidades:
 
 ```bash
 chmod +x scripts/estilos.sh
@@ -221,7 +221,18 @@ Funcionalidades (consigna a.3):
 - Medición de distancias (geodésica, en metros/kilómetros).
 - Alta de nuevas observaciones por WFS-T en `ign250.observaciones` (se dibuja un punto y se completan los atributos).
 
-**Interfaz (Meridiano Glass).** Mapa a pantalla completa con paneles flotantes de vidrio esmerilado, acento aguamarina `#14B8A6` y tipografía Inter + JetBrains Mono. Incluye tema claro/oscuro (botón en el header, o `?theme=dark` para probar), paneles colapsables, árbol de capas en acordeones con buscador, contador y opacidad por capa, herramientas en grilla 2×2 y estados vacíos con iconos. `localidades` inicia apagada porque usa el estilo por defecto de GeoServer; se activa desde Capas.
+**Interfaz (Meridiano Glass).** Mapa a pantalla completa con paneles flotantes de vidrio esmerilado, acento aguamarina `#14B8A6` y tipografía Inter + JetBrains Mono. Incluye tema claro/oscuro (botón en el header, o `?theme=dark` para probar), paneles colapsables, árbol de capas en acordeones con buscador, contador y opacidad por capa, herramientas en grilla 2×2 y estados vacíos con iconos. `localidades` inicia apagada y se activa desde Capas.
+
+El estilo `localidades_poblacion` usa el atributo `canthab` para graduar el diámetro de los círculos según estos rangos. La leyenda de GeoServer muestra las mismas clases.
+
+| Habitantes | Diámetro |
+|---|---|
+| 1 a 2.000 | 6 px |
+| 2.001 a 10.000 | 9 px |
+| 10.001 a 50.000 | 13 px |
+| 50.001 a 100.000 | 18 px |
+| Más de 100.000 | 24 px |
+| Cero, valor negativo o nulo | Rombo gris de 6 px |
 
 Configuración opcional (variables de entorno al ejecutar `npm run dev`):
 
@@ -247,7 +258,7 @@ npm test        # tests de los helpers (Vitest)
 npm run build   # build de producción en frontend/dist
 ```
 
-> La leyenda se genera con GetLegendGraphic: las capas de vías de comunicación ya tienen SLD por clase, así que muestran su jerarquía real. El resto de las capas usa el estilo por defecto de GeoServer. La vista del mapa trabaja en EPSG:3857; los datos se consultan y escriben en EPSG:4326.
+> La leyenda se genera con GetLegendGraphic. Las capas de vías de comunicación tienen SLD por clase y localidades tiene tamaños graduados por población. Las demás capas usan el estilo por defecto de GeoServer. La vista del mapa trabaja en EPSG:3857; los datos se consultan y escriben en EPSG:4326.
 
 > El subfiltro de componentes viaja como `CQL_FILTER` al WMS (render) y al WFS (consultas). En WFS 1.1.0 el área se expresa como `BBOX` dentro del mismo CQL (GeoServer no acepta `bbox` y `cql_filter` juntos) y, para EPSG:4326, usa orden de ejes **lat,lon**.
 
@@ -332,13 +343,14 @@ Estas credenciales son solo para el entorno local del TP. No usarlas en un entor
 - [x] Publicación de las capas en GeoServer (WMS / WFS)
 - [x] Capa editable `observaciones` publicada con WFS-T
 - [x] Estilos SLD de vías de comunicación en `servidor/estilos/`: jerarquía por clase, gama de color y ancho adaptado a la escala (piso desde 1:2.000.000)
+- [x] Estilo de localidades con tamaños graduados por población y símbolo para valores cero o sin informar
 - [x] Aplicación web en `frontend/` (consigna a.3): navegación, activar/desactivar capas, leyenda, consultas por punto/área, medición y alta WFS-T
 - [x] Subfiltro por componente de las redes viales (rutas, caminos, calles, huellas/senderos)
 - [x] Rediseño de UI "Meridiano Glass": glassmorphism, paneles flotantes, tema claro/oscuro, paneles colapsables, opacidad por capa
 
 ### Pendiente
 
-- [ ] Estilos SLD del resto de las capas (hidrografía, suelos, vegetación, etc.) y de `localidades` (hoy usan el estilo por defecto de GeoServer)
+- [ ] Estilos SLD del resto de las capas (hidrografía, suelos, vegetación, etc.)
 - [ ] Análisis de la RN11 (longitud, buffers de 10 y 20 km, población, puentes) — consigna b
 - [ ] Informe de la consigna b
 - [ ] Mapa A4 en PDF (consigna c)
